@@ -39,6 +39,7 @@ allow = [
   "Bash(node tools/image-generation/image_generate.mjs --check-config)",
   "Bash(node tools/style-samples/extract-style-samples.mjs:*)",
   "Bash(node tools/image-generation/image_generate.mjs:*)",
+  "Bash(node tools/image-bed/upload_image.mjs:*)",
   "Bash(npm run smoke:*)",
 ]
 
