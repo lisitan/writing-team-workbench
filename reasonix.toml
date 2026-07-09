@@ -1,0 +1,58 @@
+# Reasonix project configuration for 写作天团.
+# Project-level only. Do not move these skills or MCP settings into ~/.reasonix.
+# Credentials are read from environment variables; never write credential values here.
+
+config_version = 2
+default_model = "deepseek-flash"
+language = "zh"
+
+[agent]
+temperature = 0.0
+auto_plan = "on"
+reasoning_language = "zh"
+max_steps = 0
+planner_max_steps = 12
+soft_compact_ratio = 0.5
+compact_ratio = 0.8
+compact_force_ratio = 0.9
+cold_resume_prune = true
+
+[tools]
+enabled = []
+bash_timeout_seconds = 180
+
+[codegraph]
+enabled = true
+auto_install = true
+
+[builtin_mcp]
+time_enabled = true
+context7_enabled = false
+
+[skills]
+paths = [".reasonix/skills"]
+max_depth = 3
+
+[permissions]
+mode = "ask"
+allow = [
+  "Bash(node tools/image-generation/image_generate.mjs --check-config)",
+  "Bash(node tools/style-samples/extract-style-samples.mjs:*)",
+  "Bash(node tools/image-generation/image_generate.mjs:*)",
+  "Bash(npm run smoke:*)",
+]
+
+[sandbox]
+workspace_root = "."
+allow_write = [
+  "/tmp",
+]
+bash = "enforce"
+network = true
+
+[[plugins]]
+name = "personal-notes-readonly"
+type = "stdio"
+command = "node"
+args = ["tools/personal-notes-mcp/server.mjs"]
+env = { PERSONAL_NOTES_BASE_URL = "${PERSONAL_NOTES_BASE_URL}", PERSONAL_NOTES_API_KEY = "${PERSONAL_NOTES_API_KEY}", PERSONAL_NOTES_CLIENT_ID = "${PERSONAL_NOTES_CLIENT_ID}" }

@@ -1,0 +1,36 @@
+.DS_Store
+**/.DS_Store
+
+# Dependencies and logs.
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Local environment and credentials.
+.env
+.env.*
+*.local
+!.env.example
+
+# Reasonix runtime/cache artifacts.
+.reasonix/desktop-*.json
+.reasonix/truncated-results/
+
+# Real article projects stay local. Publish only the clean template.
+02-项目/*/
+!02-项目/项目模板/
+!02-项目/项目模板/**
+
+# Generated article images stay local unless deliberately archived.
+02-项目/*/产出/images/*.png
+02-项目/*/产出/images/*.jpg
+02-项目/*/产出/images/*.jpeg
+02-项目/*/产出/images/*.webp
+
+# Temporary files.
+tmp/
+temp/
+.cache/

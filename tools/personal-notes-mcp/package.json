@@ -1,0 +1,20 @@
+{
+  "name": "writing-team-personal-notes-readonly-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only MCP wrapper for the writing team's personal notes retrieval workflow.",
+  "bin": {
+    "personal-notes-readonly-mcp": "./server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "smoke": "node scripts/smoke-list-tools.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
