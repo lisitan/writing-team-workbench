@@ -6,17 +6,17 @@
 
 ## 对应关系
 
-- `/写作-00-选题入池` → `00-topic-inbox/SKILL.md`
-- `/写作-00-项目立项` → `00-project-init/SKILL.md`
-- `/写作-01-赵选题` → `01-zhao-topic/SKILL.md`
-- `/写作-02-张素材` → `02-zhang-research/SKILL.md`
-- `/写作-03-王整理` → `03-wang-organize/SKILL.md`
-- `/写作-04-刘风格` → `04-liu-style/SKILL.md`
-- `/写作-05-李文章` → `05-li-draft/SKILL.md`
-- `/写作-06-吴查查` → `06-wu-factcheck/SKILL.md`
-- `/写作-07-周审稿` → `07-zhou-editor/SKILL.md`
-- `/写作-08-陈排版` → `08-chen-layout/SKILL.md`
-- `/写作-09-素材归档` → `09-asset-archive/SKILL.md`
+- `/选题入池` → `00-topic-inbox/SKILL.md`
+- `/项目立项` → `00-project-init/SKILL.md`
+- `/赵选题` → `01-zhao-topic/SKILL.md`
+- `/张素材` → `02-zhang-research/SKILL.md`
+- `/王整理` → `03-wang-organize/SKILL.md`
+- `/刘风格` → `04-liu-style/SKILL.md`
+- `/李文章` → `05-li-draft/SKILL.md`
+- `/吴查查` → `06-wu-factcheck/SKILL.md`
+- `/周审稿` → `07-zhou-editor/SKILL.md`
+- `/陈排版` → `08-chen-layout/SKILL.md`
+- `/素材归档` → `09-asset-archive/SKILL.md`
 
 ## 资料源优先级
 
@@ -57,7 +57,7 @@ v1 不启用保存、更新、删除、标签管理、创建知识库、加入�
 - 可复用素材和核查来源沉淀回当前项目 `资料.md`。
 - 个人笔记库检索命中可以沉淀到当前项目 `资料.md`，但不得写回远端笔记库。
 - 选题进入文章项目前，优先沉淀到 `05-资产/选题池.md`。
-- 文章完成后，可用 `/写作-09-素材归档` 把可复用素材沉淀到 `05-资产/素材库.md`。
+- 文章完成后，可用 `/素材归档` 把可复用素材沉淀到 `05-资产/素材库.md`。
 
 ## 品控转译规则
 

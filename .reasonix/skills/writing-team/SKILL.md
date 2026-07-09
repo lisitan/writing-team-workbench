@@ -1,10 +1,10 @@
 ---
 name: writing-team
 description: >
-  写作天团项目级工作流。用于 /写作-00-选题入池、/写作-00-项目立项、
-  /写作-01-赵选题、/写作-02-张素材、/写作-03-王整理、/写作-04-刘风格、
-  /写作-05-李文章、/写作-06-吴查查、/写作-07-周审稿、/写作-08-陈排版、
-  /写作-09-素材归档。服务 Obsidian/Markdown 长文生产，按项目文件读写
+  写作天团项目级工作流。用于 /选题入池、/项目立项、
+  /赵选题、/张素材、/王整理、/刘风格、
+  /李文章、/吴查查、/周审稿、/陈排版、
+  /素材归档。服务 Obsidian/Markdown 长文生产，按项目文件读写
   README、资料、过程和产出，并复用 .claude/commands 与 .claude/skills 作为真源。
 ---
 
@@ -27,7 +27,7 @@ description: >
 
 ## 启动时先读
 
-处理任何 `/写作-*` 命令前，先按需读取：
+处理任何写作天团短命令前，先按需读取：
 
 ```text
 README.md
@@ -58,17 +58,17 @@ REASONIX.md
 
 | Reasonix 命令 | 命令真源 | Skill 真源 |
 | --- | --- | --- |
-| `/写作-00-选题入池` | `.claude/commands/写作-00-选题入池.md` | `.claude/skills/00-topic-inbox/SKILL.md` |
-| `/写作-00-项目立项` | `.claude/commands/写作-00-项目立项.md` | `.claude/skills/00-project-init/SKILL.md` |
-| `/写作-01-赵选题` | `.claude/commands/写作-01-赵选题.md` | `.claude/skills/01-zhao-topic/SKILL.md` |
-| `/写作-02-张素材` | `.claude/commands/写作-02-张素材.md` | `.claude/skills/02-zhang-research/SKILL.md` |
-| `/写作-03-王整理` | `.claude/commands/写作-03-王整理.md` | `.claude/skills/03-wang-organize/SKILL.md` |
-| `/写作-04-刘风格` | `.claude/commands/写作-04-刘风格.md` | `.claude/skills/04-liu-style/SKILL.md` |
-| `/写作-05-李文章` | `.claude/commands/写作-05-李文章.md` | `.claude/skills/05-li-draft/SKILL.md` |
-| `/写作-06-吴查查` | `.claude/commands/写作-06-吴查查.md` | `.claude/skills/06-wu-factcheck/SKILL.md` |
-| `/写作-07-周审稿` | `.claude/commands/写作-07-周审稿.md` | `.claude/skills/07-zhou-editor/SKILL.md` |
-| `/写作-08-陈排版` | `.claude/commands/写作-08-陈排版.md` | `.claude/skills/08-chen-layout/SKILL.md` |
-| `/写作-09-素材归档` | `.claude/commands/写作-09-素材归档.md` | `.claude/skills/09-asset-archive/SKILL.md` |
+| `/选题入池` | `.claude/commands/选题入池.md` | `.claude/skills/00-topic-inbox/SKILL.md` |
+| `/项目立项` | `.claude/commands/项目立项.md` | `.claude/skills/00-project-init/SKILL.md` |
+| `/赵选题` | `.claude/commands/赵选题.md` | `.claude/skills/01-zhao-topic/SKILL.md` |
+| `/张素材` | `.claude/commands/张素材.md` | `.claude/skills/02-zhang-research/SKILL.md` |
+| `/王整理` | `.claude/commands/王整理.md` | `.claude/skills/03-wang-organize/SKILL.md` |
+| `/刘风格` | `.claude/commands/刘风格.md` | `.claude/skills/04-liu-style/SKILL.md` |
+| `/李文章` | `.claude/commands/李文章.md` | `.claude/skills/05-li-draft/SKILL.md` |
+| `/吴查查` | `.claude/commands/吴查查.md` | `.claude/skills/06-wu-factcheck/SKILL.md` |
+| `/周审稿` | `.claude/commands/周审稿.md` | `.claude/skills/07-zhou-editor/SKILL.md` |
+| `/陈排版` | `.claude/commands/陈排版.md` | `.claude/skills/08-chen-layout/SKILL.md` |
+| `/素材归档` | `.claude/commands/素材归档.md` | `.claude/skills/09-asset-archive/SKILL.md` |
 
 ## 标准执行循环
 
@@ -87,17 +87,17 @@ REASONIX.md
 
 默认硬停，遵守 `03-方法/人机确认门规则.md`。
 
-- `/写作-03-王整理` 必须生成或补齐 `过程/00-策划案.md`，并等待策划案确认。
-- `/写作-05-李文章` 在 `策划案确认` 不是 `已确认` 时必须停止，不写初稿。
-- `/写作-07-周审稿` 只写 `过程/07-周审稿.md`，不覆盖最终成稿。
-- `/写作-08-陈排版` 在 `标题确认` 未通过时只输出标题候选评估表，不写最终标题；在 `配图确认` 未通过时不生成实图、不插入图片。
+- `/王整理` 必须生成或补齐 `过程/00-策划案.md`，并等待策划案确认。
+- `/李文章` 在 `策划案确认` 不是 `已确认` 时必须停止，不写初稿。
+- `/周审稿` 只写 `过程/07-周审稿.md`，不覆盖最终成稿。
+- `/陈排版` 在 `标题确认` 未通过时只输出标题候选评估表，不写最终标题；在 `配图确认` 未通过时不生成实图、不插入图片。
 - 用户反馈统一写入 `过程/反馈记录.md`。
 
 ## 项目状态、核查和标题
 
 - 每个文章项目都应维护 `项目状态.md`，作为当前阶段、下一步、确认门、核查风险、标题状态、配图状态和资产回流的总控台。
-- `/写作-06-吴查查` 必须输出断言核查表，并把断言总数、待核查、有冲突、建议删除、最高风险写回 `项目状态.md`。
-- `/写作-08-陈排版` 必须按 `03-方法/标题确认规则.md` 输出标题候选评估表；标题未确认前，不得把推荐标题当成最终标题。
+- `/吴查查` 必须输出断言核查表，并把断言总数、待核查、有冲突、建议删除、最高风险写回 `项目状态.md`。
+- `/陈排版` 必须按 `03-方法/标题确认规则.md` 输出标题候选评估表；标题未确认前，不得把推荐标题当成最终标题。
 
 ## 个人笔记库
 
@@ -124,7 +124,7 @@ personal_notes_list_knowledge
 
 ## 生图与图文混排
 
-`/写作-08-陈排版` 默认只生成：
+`/陈排版` 默认只生成：
 
 ```text
 产出/文章草稿.md
@@ -166,7 +166,7 @@ node tools/image-generation/image_generate.mjs \
 
 ## 去 AI 味
 
-执行 `/写作-04-刘风格`、`/写作-05-李文章`、`/写作-07-周审稿`、`/写作-08-陈排版` 时，必须读取并遵守：
+执行 `/刘风格`、`/李文章`、`/周审稿`、`/陈排版` 时，必须读取并遵守：
 
 ```text
 03-方法/AI写作痕迹检测规则.md
