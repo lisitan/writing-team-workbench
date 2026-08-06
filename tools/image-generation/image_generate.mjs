@@ -230,29 +230,35 @@ async function generateApiMart(text, aspect, referenceImage) {
   const editPath = process.env.WRITING_IMAGE_APIMART_EDIT_PATH || "/v1/images/edits";
   const taskPathTemplate = process.env.WRITING_IMAGE_APIMART_TASK_PATH_TEMPLATE || "/v1/tasks/{task_id}";
   if (referenceImage) {
-    const form = new FormData();
-    form.append("model", model);
-    form.append("prompt", text);
-    form.append("size", {
-      landscape: process.env.WRITING_IMAGE_APIMART_LANDSCAPE_SIZE || "16:9",
-      square: process.env.WRITING_IMAGE_APIMART_SQUARE_SIZE || "1:1",
-      portrait: process.env.WRITING_IMAGE_APIMART_PORTRAIT_SIZE || "9:16",
-    }[aspect]);
-    form.append("n", String(Number(process.env.WRITING_IMAGE_APIMART_N || "1")));
+    // APIMart 的 gpt-image-2 图生图走 /v1/images/generations，参考图填 image_urls（OpenAI 标准字段），
+    // 不支持 /v1/images/edits（edits 只对 Grok 图像模型开放）。
+    // 文档：https://docs.apimart.ai/cn/api-reference/images/gpt-image-2/generation
+    const refs = (Array.isArray(referenceImage) ? referenceImage : [referenceImage]);
+    const imageUrls = [];
+    for (const ref of refs) {
+      imageUrls.push(await fileToDataUrl(ref));
+    }
+    const body = {
+      model,
+      prompt: text,
+      size: {
+        landscape: process.env.WRITING_IMAGE_APIMART_LANDSCAPE_SIZE || "16:9",
+        square: process.env.WRITING_IMAGE_APIMART_SQUARE_SIZE || "1:1",
+        portrait: process.env.WRITING_IMAGE_APIMART_PORTRAIT_SIZE || "9:16",
+      }[aspect],
+      n: Number(process.env.WRITING_IMAGE_APIMART_N || "1"),
+      image_urls: imageUrls,
+    };
     if (process.env.WRITING_IMAGE_APIMART_QUALITY) {
-      form.append("quality", process.env.WRITING_IMAGE_APIMART_QUALITY);
+      body.quality = process.env.WRITING_IMAGE_APIMART_QUALITY;
     }
     if (process.env.WRITING_IMAGE_APIMART_RESOLUTION) {
-      form.append("resolution", process.env.WRITING_IMAGE_APIMART_RESOLUTION);
+      body.resolution = process.env.WRITING_IMAGE_APIMART_RESOLUTION;
     }
-    if (process.env.WRITING_IMAGE_APIMART_INPUT_FIDELITY) {
-      form.append("input_fidelity", process.env.WRITING_IMAGE_APIMART_INPUT_FIDELITY);
-    }
-    form.append("image[]", await fileBlob(referenceImage), basename(referenceImage));
 
-    const submitted = await apiMartRequest(`${baseUrl}${editPath}`, apiKey, {
+    const submitted = await apiMartRequest(`${baseUrl}${submitPath}`, apiKey, {
       method: "POST",
-      body: form,
+      body: JSON.stringify(body),
     });
     return await resolveApiMartSubmitted({ submitted, model, baseUrl, taskPathTemplate, apiKey });
   }
@@ -551,6 +557,24 @@ function resolveReferenceImage(value, promptFile) {
     if (existsSync(relativeToRepoAsset)) return relativeToRepoAsset;
   }
   return relativeToBase;
+}
+
+async function fileToDataUrl(pathOrUrl) {
+  // 参考图转 data URL，用于 APIMart /v1/images/generations 的 image_urls 字段
+  if (/^data:/i.test(pathOrUrl)) {
+    return pathOrUrl;
+  }
+  let buffer;
+  if (/^https?:\/\//i.test(pathOrUrl)) {
+    const response = await fetch(pathOrUrl);
+    if (!response.ok) fail(`Reference image download failed: HTTP ${response.status}`);
+    buffer = Buffer.from(await response.arrayBuffer());
+  } else {
+    buffer = await readFile(pathOrUrl).catch((error) => {
+      fail(`Reference image read failed: ${error.message}`);
+    });
+  }
+  return `data:${mimeType(pathOrUrl)};base64,${buffer.toString("base64")}`;
 }
 
 async function fileBlob(pathOrUrl) {
