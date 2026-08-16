@@ -15,9 +15,17 @@ pnpm-debug.log*
 *.local
 !.env.example
 
-# Reasonix runtime/cache artifacts.
-.reasonix/desktop-*.json
-.reasonix/truncated-results/
+# Local-only archives and backups (do not publish).
+_archive-reasonix/
+
+# Personal asset data stays local. Ship only the blank templates in 05-资产/资产模板/.
+05-资产/选题池.md
+05-资产/素材库.md
+05-资产/个人风格画像.md
+05-资产/短文素材库.md
+05-资产/个人IP视觉规范.md
+05-资产/images/个人IP形象*.png
+05-资产/images/短文封面/
 
 # Real article projects stay local. Publish only the clean template.
 02-项目/*/

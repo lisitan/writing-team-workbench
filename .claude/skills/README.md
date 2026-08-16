@@ -16,6 +16,7 @@
 - `/吴查查` → `06-wu-factcheck/SKILL.md`
 - `/周审稿` → `07-zhou-editor/SKILL.md`
 - `/陈排版` → `08-chen-layout/SKILL.md`
+- `/柯短文` → `10-short-content/SKILL.md`
 - `/素材归档` → `09-asset-archive/SKILL.md`
 
 ## 资料源优先级
