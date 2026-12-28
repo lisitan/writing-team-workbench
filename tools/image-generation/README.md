@@ -16,14 +16,16 @@ If APIMart is not set up, keep the prompt and specifications and tell the user t
 
 ## Generate a missing asset
 
+New projects use `projects/<项目名>`; pass an existing project path as-is, including legacy `02-项目/<项目名>` paths. Paths with Chinese characters and spaces are supported.
+
 Save the prompt before generation. Preserve the original reference image and requested aspect ratio when switching providers. Run one job for each missing image and leave successful images alone.
 
 ```bash
 node tools/image-generation/image_generate.mjs \
-  --prompt-file "02-项目/<项目名>/images/prompts/01-cover.md" \
-  --reference-image "02-项目/<项目名>/images/reference.png" \
+  --prompt-file "projects/<项目名>/images/prompts/01-cover.md" \
+  --reference-image "projects/<项目名>/images/reference.png" \
   --aspect-ratio landscape \
-  --output "02-项目/<项目名>/images/01-cover.png" \
+  --output "projects/<项目名>/images/01-cover.png" \
   --provider apimart
 ```
 

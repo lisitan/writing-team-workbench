@@ -12,6 +12,10 @@
 
 Codex 和 Claude Code 共用 AGENTS.md、三个 Skill 和六份参考方法，没有第二套规则副本。Codex 从 .agents/skills/ 下的三个目录软链发现同一份 .claude/skills 真源。旧中文命令保留为入口别名，见 .claude/commands/README.md。
 
+## 项目目录
+
+新项目模板位于 `projects/项目模板/`。项目名可使用中文和空格；旧项目保留原路径，工具接受传入的旧路径，不会自动搬动或改写旧资料。仓库根目录不再使用编号目录。
+
 ## 可选项目文件
 
 可以只在对话中工作。需要保存时，只按需要建立以下文件：
@@ -39,7 +43,7 @@ APIMart 备用脚本：tools/image-generation/image_generate.mjs。配置说明�
 
 ## 本地资料与公开仓库
 
-个人画像、文章、训练记录、个人笔记和私密项目放在本地。仓库忽略 EXTEND.md、个人资料目录和文章项目，只提供空白配置模板 EXTEND.example.md。提交前检查 diff，确认没有个人内容、私有路径、凭据或未授权材料。
+个人画像、文章、训练记录、个人笔记和私密项目放在本地。仓库忽略 EXTEND.md、个人资料目录、文章项目、`projects/` 下的本地项目和 `assets/`。旧路径 `02-项目/`、`05-资产/` 和 `_archive-reasonix/` 也保留忽略规则，避免本地同步时误纳入公开内容。仓库只提供空白配置模板 EXTEND.example.md。提交前检查 diff，确认没有个人内容、私有路径、凭据或未授权材料。
 
 ## 旧项目迁移
 
@@ -49,4 +53,4 @@ APIMart 备用脚本：tools/image-generation/image_generate.mjs。配置说明�
 
 ## 验证
 
-运行 python3 tests/check_workspace.py 检查入口、目录和模板结构；运行 node tests/check_image_bed.mjs 用本地 mock 检查新旧项目的图床文件路径。简短场景评测见 evals/scenarios.md。它们不声称已验证模型表现、APIMart 付费端到端或图片质量。
+运行 `python3 tests/check_workspace.py` 检查入口、目录、模板和公开内容扫描；运行 `node tests/check_image_bed.mjs`、`node tests/check_image_generation.mjs` 用本地 mock 检查新旧项目和图片引用路径。简短场景评测见 evals/scenarios.md。它们不声称已验证模型表现、APIMart 付费端到端或图片质量。

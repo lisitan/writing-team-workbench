@@ -267,10 +267,16 @@ function resolveReferenceImage(value, promptFile) {
   if (existsSync(relativeToBase)) return relativeToBase;
   const relativeToCwd = resolve(process.cwd(), raw);
   if (existsSync(relativeToCwd)) return relativeToCwd;
-  const assetIndex = raw.indexOf("05-资产/");
-  if (assetIndex !== -1) {
-    const relativeToRepoAsset = resolve(process.cwd(), raw.slice(assetIndex));
-    if (existsSync(relativeToRepoAsset)) return relativeToRepoAsset;
+  for (const assetRoot of ["assets/", "05-资产/"]) {
+    const assetIndex = raw.indexOf(assetRoot);
+    if (assetIndex !== -1) {
+      const relativeToRepoAsset = resolve(process.cwd(), raw.slice(assetIndex));
+      if (existsSync(relativeToRepoAsset)) return relativeToRepoAsset;
+      if (assetRoot === "05-资产/") {
+        const migratedAsset = resolve(process.cwd(), "assets", raw.slice(assetIndex + assetRoot.length));
+        if (existsSync(migratedAsset)) return migratedAsset;
+      }
+    }
   }
   return relativeToBase;
 }

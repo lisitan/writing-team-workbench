@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,7 +53,13 @@ def main():
     all_command_text = "\n".join(path.read_text(encoding="utf-8") for path in (ROOT / ".claude" / "commands").glob("*.md"))
     ok &= ".claude/skills/00-" not in all_command_text or fail("legacy aliases still point to removed Skills")
 
-    template = ROOT / "02-项目" / "项目模板"
+    template = ROOT / "projects" / "项目模板"
+    numbered = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", "-z", "--", "02-*", "05-*"], capture_output=True
+    )
+    ok &= numbered.returncode == 0 or fail("could not check numbered root paths")
+    if numbered.returncode == 0:
+        ok &= not any(numbered.stdout.split(b"\0")) or fail("numbered root paths must not remain tracked")
     template_files = {p.name for p in template.iterdir() if p.is_file()}
     ok &= {"底稿.md", "正文.md", "项目.md"}.issubset(template_files) or fail("project template is missing one of its optional source files")
     ok &= (template / "images" / ".gitkeep").is_file() or fail("project image folder template is missing")
@@ -63,30 +71,98 @@ def main():
     ok &= "Use Codex built-in image_gen first" in image_tool or fail("image tool does not preserve built-in-first instruction")
 
     ignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
-    for pattern in ("/EXTEND.md", "/个人资料/", "/文章项目/", "/02-项目/*/"):
+    for pattern in ("/EXTEND.md", "/个人资料/", "/文章项目/", "/projects/*/", "/02-项目/", "/assets/", "/05-资产/", "/_archive-reasonix/"):
         ok &= pattern in ignore or fail(f".gitignore missing privacy rule {pattern}")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     ok &= "EXTEND.md" in readme or fail("README does not explain local extension")
     ok &= ".agents/skills" in readme or fail("README does not explain Codex skill discovery links")
 
-    tracked_text = []
-    for path in ROOT.rglob("*"):
-        if not path.is_file() or ".git" in path.parts or path.suffix.lower() not in {".md", ".json", ".mjs", ".py", ".example"}:
-            continue
-        try:
-            tracked_text.append((path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8")))
-        except UnicodeDecodeError:
-            continue
-    private_prefix = "/" + "Users/"
-    for path, text in tracked_text:
-        if private_prefix in text:
-            ok &= fail(f"possible private absolute path in {path}")
-            break
+    public_text, scan_error = collect_public_text(ROOT)
+    ok &= scan_error is None or fail(f"could not enumerate public-controlled files: {scan_error}")
+    if scan_error is None:
+        leaks = [path for path, text in public_text if contains_private_absolute_path(text)]
+        ok &= not leaks or fail(f"possible private absolute path in {leaks[0]}")
+
+    ok &= run_scan_regression() or fail("public file scan regression failed")
 
     if ok:
-        print("PASS: three shared Skills, six methods, legacy aliases, templates, image fallback, and privacy rules are present")
+        print("PASS: shared Skills, methods, project template, aliases, image fallback, and public-content privacy scan are present")
         return 0
     return 1
+
+
+def collect_public_text(root):
+    """Read all UTF-8 files controlled by Git, including tracked files matching ignore rules."""
+    result = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+        capture_output=True,
+    )
+    if result.returncode:
+        return [], result.stderr.decode("utf-8", "replace").strip()
+    paths = sorted({item.decode("utf-8") for item in result.stdout.split(b"\0") if item})
+    texts = []
+    for relative in paths:
+        path = root / relative
+        if not path.is_file():
+            continue
+        try:
+            texts.append((relative, path.read_text(encoding="utf-8")))
+        except UnicodeDecodeError:
+            continue
+    staged = subprocess.run(
+        ["git", "-C", str(root), "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"],
+        capture_output=True,
+    )
+    if staged.returncode:
+        return [], staged.stderr.decode("utf-8", "replace").strip()
+    for item in staged.stdout.split(b"\0"):
+        if not item:
+            continue
+        relative = item.decode("utf-8")
+        blob = subprocess.run(
+            ["git", "-C", str(root), "show", f":{relative}"], capture_output=True
+        )
+        if blob.returncode:
+            return [], blob.stderr.decode("utf-8", "replace").strip()
+        try:
+            texts.append((relative + " (staged)", blob.stdout.decode("utf-8")))
+        except UnicodeDecodeError:
+            continue
+    return texts, None
+
+
+def contains_private_absolute_path(text):
+    return ("/" + "Users/") in text
+
+
+def run_scan_regression():
+    with tempfile.TemporaryDirectory(prefix="writing-team-scan-test-") as temporary:
+        root = Path(temporary)
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        (root / ".gitignore").write_text("local-only/\ntracked-hidden.md\n", encoding="utf-8")
+        (root / "tracked.md").write_text("safe public template\n", encoding="utf-8")
+        marker = "/" + "Users/synthetic-private-marker"
+        (root / "tracked-hidden.md").write_text(marker + "\n", encoding="utf-8")
+        (root / "public-new.md").write_text("safe untracked public file\n", encoding="utf-8")
+        local = root / "local-only"
+        local.mkdir()
+        (local / "private.md").write_text("/" + "Users/synthetic-local-only-marker" + "\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(root), "add", "-f", ".gitignore", "tracked.md", "tracked-hidden.md"], check=True)
+        (root / "tracked-hidden.md").write_text("safe unstaged replacement\n", encoding="utf-8")
+
+        texts, error = collect_public_text(root)
+        if error:
+            return False
+        by_path = dict(texts)
+        return (
+            "tracked-hidden.md" in by_path
+            and "tracked.md" in by_path
+            and "public-new.md" in by_path
+            and "local-only/private.md" not in by_path
+            and not contains_private_absolute_path(by_path["tracked-hidden.md"])
+            and contains_private_absolute_path(by_path["tracked-hidden.md (staged)"])
+            and not contains_private_absolute_path(by_path["tracked.md"])
+        )
 
 
 if __name__ == "__main__":

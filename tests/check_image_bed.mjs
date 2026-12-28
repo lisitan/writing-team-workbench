@@ -23,8 +23,8 @@ try {
   writeFileSync(source, "fixture, not a real image");
 
   for (const legacy of [false, true]) {
-    const project = join(root, legacy ? "old-project" : "new-project");
-    mkdirSync(project);
+    const project = join(root, legacy ? "02-项目" : "projects", legacy ? "旧项目 有空格" : "中文 项目");
+    mkdirSync(project, { recursive: true });
     if (legacy) mkdirSync(join(project, "产出"));
     else writeFileSync(join(project, "项目.md"), "# 项目\n");
 

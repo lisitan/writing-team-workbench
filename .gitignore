@@ -25,9 +25,13 @@ temp/
 /个人笔记/
 /训练记录/
 /文章项目/
-/02-项目/*/
-!/02-项目/项目模板/
-!/02-项目/项目模板/**
+/projects/*/
+!/projects/项目模板/
+!/projects/项目模板/**
+/02-项目/
+/assets/
+/05-资产/
+/_archive-reasonix/
 /images/private/
 
 # Personal images and local generated assets in any project.
