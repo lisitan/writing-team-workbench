@@ -24,7 +24,7 @@ This mode is active only after an explicit request to draft, rewrite, edit into 
 
 ## Shared visual work
 
-Use writing-visual for Markdown, publication layout, illustrations, screenshots, or image review. Both modes use Codex built-in image_gen first. APIMart is only the configured fallback after unavailability, exhausted quota, or confirmed technical failure; preserve prompts, references, and specifications, and retry only missing assets. Never call a paid OpenAI API as a substitute for built-in Codex image generation, bypass a safety refusal, expose credentials, or send private material externally without explicit authorization.
+Use writing-visual for Markdown, publication layout, illustrations, screenshots, or image review. Follow Visual's choice of image model and generation order, including its direct local-drawing path when the user opts out of image generation. Never call a paid OpenAI API as a substitute for built-in Codex image generation, bypass a safety refusal, expose credentials, or send private material externally without explicit authorization.
 
 ## Project state
 
