@@ -10,7 +10,7 @@
 - Writer 只在明确调用时写或改正文，可以做长短文转化；每个事实和判断都要有用户材料或可追溯来源支撑。
 - Visual 可在任一模式中使用，支持 Markdown、公众号排版、封面与插图方案、真实截图核验和图文一致性检查。
 
-Codex 和 Claude Code 共用 AGENTS.md、三个 Skill 和六份参考方法，没有第二套规则副本。旧中文命令保留为入口别名，见 .claude/commands/README.md。
+Codex 和 Claude Code 共用 AGENTS.md、三个 Skill 和六份参考方法，没有第二套规则副本。Codex 从 .agents/skills/ 下的三个目录软链发现同一份 .claude/skills 真源。旧中文命令保留为入口别名，见 .claude/commands/README.md。
 
 ## 可选项目文件
 

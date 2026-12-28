@@ -30,6 +30,18 @@ def main():
     references = {path.name for path in (skills_root / "references").glob("*.md")}
     ok &= references == EXPECTED_REFERENCES or fail(f"reference set mismatch: {sorted(references)}")
 
+    codex_skills = ROOT / ".agents" / "skills"
+    expected_links = {
+        name: Path("../../.claude/skills") / name for name in EXPECTED_SKILLS
+    }
+    for name, target in expected_links.items():
+        link = codex_skills / name
+        ok &= link.is_symlink() or fail(f"Codex skill link is missing: {link.relative_to(ROOT)}")
+        if link.is_symlink():
+            ok &= Path(link.readlink()) == target or fail(f"Codex skill link target mismatch: {link.relative_to(ROOT)}")
+            ok &= (link / "SKILL.md").is_file() or fail(f"Codex skill link is dangling: {link.relative_to(ROOT)}")
+    ok &= {path.name for path in codex_skills.iterdir()} == EXPECTED_SKILLS or fail("Codex skill discovery directory contains unexpected entries")
+
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     for phrase in ("Coach", "Writer", "Visual", "image_gen", "APIMart", "EXTEND.md", "底稿.md", "正文.md", "项目.md"):
         ok &= phrase in agents or fail(f"AGENTS.md missing {phrase}")
@@ -53,7 +65,9 @@ def main():
     ignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
     for pattern in ("/EXTEND.md", "/个人资料/", "/文章项目/", "/02-项目/*/"):
         ok &= pattern in ignore or fail(f".gitignore missing privacy rule {pattern}")
-    ok &= "EXTEND.md" in (ROOT / "README.md").read_text(encoding="utf-8") or fail("README does not explain local extension")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    ok &= "EXTEND.md" in readme or fail("README does not explain local extension")
+    ok &= ".agents/skills" in readme or fail("README does not explain Codex skill discovery links")
 
     tracked_text = []
     for path in ROOT.rglob("*"):
