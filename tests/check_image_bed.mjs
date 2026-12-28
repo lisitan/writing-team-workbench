@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -39,6 +39,26 @@ try {
     assert.match(readFileSync(record, "utf8"), /https:\/\/example\.test\/image\.png/);
   }
 
+  // Only migrated roots exist, while callers still pass the old project and
+  // asset prefixes. These must land under projects/ and assets/.
+  const migratedRoot = join(root, "migrated");
+  mkdirSync(join(migratedRoot, "projects", "迁移项目"), { recursive: true });
+  mkdirSync(join(migratedRoot, "assets"), { recursive: true });
+  const migratedSource = join(migratedRoot, "assets", "迁移图片.png");
+  writeFileSync(migratedSource, "migrated fixture");
+  const migrated = await runChild([
+    tool, "--image", join(migratedRoot, "05-资产", "迁移图片.png"),
+    "--project", join(migratedRoot, "02-项目", "迁移项目"),
+    "--markdown", join(migratedRoot, "02-项目", "迁移项目", "正文.md"), "--mode", "append",
+    "--alt", "migrated fixture", "--record", "--server", base,
+  ], { cwd: root });
+  assert.equal(migrated.status, 0, migrated.stderr || migrated.stdout);
+  assert.equal(readFileSync(join(migratedRoot, "projects", "迁移项目", "images", "迁移图片.png"), "utf8"), "migrated fixture");
+  assert.match(readFileSync(join(migratedRoot, "projects", "迁移项目", "正文.md"), "utf8"), /example\.test\/image\.png/);
+  assert.match(readFileSync(join(migratedRoot, "projects", "迁移项目", "项目.md"), "utf8"), /example\.test\/image\.png/);
+  assert.equal(existsSync(join(migratedRoot, "02-项目")), false);
+  assert.equal(existsSync(join(migratedRoot, "05-资产")), false);
+
   console.log("PASS: image-bed supports new and legacy project paths with a local mock server");
 } finally {
   server.closeAllConnections?.();
@@ -46,9 +66,9 @@ try {
   rmSync(root, { recursive: true, force: true });
 }
 
-function runChild(args) {
+function runChild(args, options = {}) {
   return new Promise((resolveChild, reject) => {
-    const child = spawn(process.execPath, args, { encoding: "utf8" });
+    const child = spawn(process.execPath, args, { ...options, encoding: "utf8" });
     let stdout = "";
     let stderr = "";
     child.stdout.setEncoding("utf8").on("data", (chunk) => { stdout += chunk; });

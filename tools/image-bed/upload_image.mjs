@@ -2,7 +2,8 @@
 
 import { access, copyFile, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { constants } from "node:fs";
-import { basename, dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
+import { existsSync } from "node:fs";
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 const args = parseArgs(process.argv.slice(2));
 
@@ -18,11 +19,11 @@ if (args.checkServer) {
   process.exit(0);
 }
 
-const sourceImage = args.image ? resolve(args.image) : "";
+const sourceImage = args.image ? resolveMigratedPath(args.image) : "";
 if (!sourceImage) fail("Missing --image.");
 await assertReadableFile(sourceImage);
 
-const projectDir = args.project ? resolve(args.project) : "";
+const projectDir = args.project ? resolveMigratedPath(args.project) : "";
 const alt = args.alt || basename(sourceImage, extname(sourceImage));
 const localImage = projectDir
   ? await copyIntoProject(sourceImage, projectDir, args.name)
@@ -32,7 +33,7 @@ const remoteUrl = await uploadWithPicGo(server, localImage);
 const markdownImage = `![${alt}](${remoteUrl})`;
 
 const markdownPath = args.markdown
-  ? resolveMaybeProjectPath(args.markdown, projectDir)
+  ? resolveMigratedPath(resolveMaybeProjectPath(args.markdown, projectDir))
   : "";
 const mode = args.mode || "none";
 
@@ -49,7 +50,7 @@ if (markdownPath) {
 
 if (args.record || args.plan) {
   const planPath = args.plan
-    ? resolveMaybeProjectPath(args.plan, projectDir)
+    ? resolveMigratedPath(resolveMaybeProjectPath(args.plan, projectDir))
     : projectDir
       ? await defaultProjectRecordPath(projectDir)
       : "";
@@ -90,6 +91,24 @@ function parseArgs(argv) {
 
 function normalizeServer(value) {
   return String(value || "").replace(/\/$/, "");
+}
+
+// Old commands may still pass 02-项目/ or 05-资产/ paths after the
+// numbered roots were moved. Keep a still-existing legacy root authoritative;
+// otherwise redirect only when the matching migrated root exists.
+function resolveMigratedPath(value) {
+  const absolute = resolve(value);
+  for (const [legacyName, currentName] of [["02-项目", "projects"], ["05-资产", "assets"]]) {
+    const marker = `${sep}${legacyName}${sep}`;
+    const index = absolute.indexOf(marker);
+    if (index === -1) continue;
+    const root = absolute.slice(0, index);
+    const legacyRoot = join(root, legacyName);
+    const currentRoot = join(root, currentName);
+    if (existsSync(legacyRoot) || !existsSync(currentRoot)) return absolute;
+    return join(currentRoot, absolute.slice(index + marker.length));
+  }
+  return absolute;
 }
 
 async function checkServer(base) {

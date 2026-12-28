@@ -10,7 +10,7 @@ node tools/image-bed/upload_image.mjs --check-server
 
 ## Upload and keep a project copy
 
-For a new project under `projects/<项目名>` (or an existing project at its current path, including `02-项目/<项目名>`), the helper stores the copy in images/ and records the upload in 项目.md when --record is used. For an older project that has a 产出/ folder, it keeps the legacy 产出/images/ and 产出/配图方案.md locations.
+For a new project under `projects/<项目名>`, the helper stores the copy in images/ and records the upload in 项目.md when --record is used. Existing projects with a `产出/` folder keep the legacy `产出/images/` and `产出/配图方案.md` locations. Old `02-项目/` and `05-资产/` arguments map to `projects/` and `assets/` only when the old root is absent and the migrated root exists; an existing old root remains authoritative.
 
 ```bash
 node tools/image-bed/upload_image.mjs \

@@ -25,11 +25,12 @@ if (args.checkConfig) {
   process.exit(0);
 }
 
-const promptFile = args.promptFile || "";
+const promptFile = args.promptFile ? resolveMigratedPath(args.promptFile) : "";
 const prompt = args.prompt || (promptFile ? await readFile(promptFile, "utf8") : "");
 const aspectRatio = normalizeAspect(args.aspectRatio || args.aspect || "landscape");
 const outputPath = args.outputPath || args.output || "";
 const provider = (args.provider || "apimart").toLowerCase();
+const resolvedOutputPath = outputPath ? resolveMigratedPath(outputPath) : "";
 const explicitReferenceImage = args.referenceImage || args.image || "";
 const frontmatterReferenceImage = extractFrontmatterValue(prompt, "reference_image");
 const referenceImage = explicitReferenceImage
@@ -37,9 +38,9 @@ const referenceImage = explicitReferenceImage
   : resolveReferenceImage(frontmatterReferenceImage, promptFile);
 
 if (!prompt.trim()) fail("Missing prompt. Use --prompt or --prompt-file.");
-if (!outputPath) fail("Missing output path. Use --output.");
+if (!resolvedOutputPath) fail("Missing output path. Use --output.");
 
-await mkdir(dirname(resolve(outputPath)), { recursive: true });
+await mkdir(dirname(resolve(resolvedOutputPath)), { recursive: true });
 
 if (provider !== "apimart") {
   fail("This script is the APIMart fallback. Use Codex built-in image_gen first, then retry with --provider apimart only when fallback is needed.");
@@ -47,7 +48,7 @@ if (provider !== "apimart") {
 const result = await generateApiMart(prompt.trim(), aspectRatio, referenceImage);
 
 const imageBuffer = await materializeImage(result);
-await writeFile(outputPath, imageBuffer);
+await writeFile(resolvedOutputPath, imageBuffer);
 
 console.log(JSON.stringify({
   success: true,
@@ -55,7 +56,7 @@ console.log(JSON.stringify({
   model: result.model,
   aspect_ratio: aspectRatio,
   reference_image: referenceImage ? resolve(referenceImage) : null,
-  output_path: resolve(outputPath),
+  output_path: resolve(resolvedOutputPath),
   source: result.source,
 }, null, 2));
 
@@ -261,11 +262,11 @@ function resolveReferenceImage(value, promptFile) {
   const raw = String(value || "").trim();
   if (!raw || raw.toLowerCase() === "none") return "";
   if (/^https?:\/\//i.test(raw) || /^data:/i.test(raw)) return raw;
-  if (raw.startsWith("/")) return raw;
+  if (raw.startsWith("/")) return resolveMigratedPath(raw);
   const base = promptFile ? dirname(resolve(promptFile)) : process.cwd();
-  const relativeToBase = resolve(base, raw);
+  const relativeToBase = resolveMigratedPath(resolve(base, raw));
   if (existsSync(relativeToBase)) return relativeToBase;
-  const relativeToCwd = resolve(process.cwd(), raw);
+  const relativeToCwd = resolveMigratedPath(resolve(process.cwd(), raw));
   if (existsSync(relativeToCwd)) return relativeToCwd;
   for (const assetRoot of ["assets/", "05-资产/"]) {
     const assetIndex = raw.indexOf(assetRoot);
@@ -279,6 +280,21 @@ function resolveReferenceImage(value, promptFile) {
     }
   }
   return relativeToBase;
+}
+
+function resolveMigratedPath(value) {
+  const absolute = resolve(value);
+  for (const [legacyName, currentName] of [["02-项目", "projects"], ["05-资产", "assets"]]) {
+    const marker = `${process.platform === "win32" ? "\\" : "/"}${legacyName}${process.platform === "win32" ? "\\" : "/"}`;
+    const index = absolute.indexOf(marker);
+    if (index === -1) continue;
+    const root = absolute.slice(0, index);
+    const legacyRoot = resolve(root, legacyName);
+    const currentRoot = resolve(root, currentName);
+    if (existsSync(legacyRoot) || !existsSync(currentRoot)) return absolute;
+    return resolve(currentRoot, absolute.slice(index + marker.length));
+  }
+  return absolute;
 }
 
 async function fileToDataUrl(pathOrUrl) {

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -80,8 +81,10 @@ def main():
     public_text, scan_error = collect_public_text(ROOT)
     ok &= scan_error is None or fail(f"could not enumerate public-controlled files: {scan_error}")
     if scan_error is None:
-        leaks = [path for path, text in public_text if contains_private_absolute_path(text)]
-        ok &= not leaks or fail(f"possible private absolute path in {leaks[0]}")
+        path_leaks = [path for path, text in public_text if contains_private_absolute_path(text)]
+        credential_leaks = [path for path, text in public_text if contains_obvious_credential(text)]
+        ok &= not path_leaks or fail(f"possible private absolute path in {path_leaks[0]}")
+        ok &= not credential_leaks or fail(f"possible credential in {credential_leaks[0]}")
 
     ok &= run_scan_regression() or fail("public file scan regression failed")
 
@@ -132,7 +135,16 @@ def collect_public_text(root):
 
 
 def contains_private_absolute_path(text):
-    return ("/" + "Users/") in text
+    return bool(re.search(r"/(?:Users|home)/[A-Za-z0-9._-]+(?:/|\b)", text))
+
+
+def contains_obvious_credential(text):
+    patterns = (
+        r"\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b",
+        r"\bgh[pousr]_[A-Za-z0-9]{30,}\b",
+        r"\bAKIA[0-9A-Z]{16}\b",
+    )
+    return any(re.search(pattern, text) for pattern in patterns)
 
 
 def run_scan_regression():
@@ -143,11 +155,13 @@ def run_scan_regression():
         (root / "tracked.md").write_text("safe public template\n", encoding="utf-8")
         marker = "/" + "Users/synthetic-private-marker"
         (root / "tracked-hidden.md").write_text(marker + "\n", encoding="utf-8")
+        credential = "sk-" + "syntheticcredentialmarker0123456789"
+        (root / "credential.md").write_text(credential + "\n", encoding="utf-8")
         (root / "public-new.md").write_text("safe untracked public file\n", encoding="utf-8")
         local = root / "local-only"
         local.mkdir()
         (local / "private.md").write_text("/" + "Users/synthetic-local-only-marker" + "\n", encoding="utf-8")
-        subprocess.run(["git", "-C", str(root), "add", "-f", ".gitignore", "tracked.md", "tracked-hidden.md"], check=True)
+        subprocess.run(["git", "-C", str(root), "add", "-f", ".gitignore", "tracked.md", "tracked-hidden.md", "credential.md"], check=True)
         (root / "tracked-hidden.md").write_text("safe unstaged replacement\n", encoding="utf-8")
 
         texts, error = collect_public_text(root)
@@ -162,6 +176,7 @@ def run_scan_regression():
             and not contains_private_absolute_path(by_path["tracked-hidden.md"])
             and contains_private_absolute_path(by_path["tracked-hidden.md (staged)"])
             and not contains_private_absolute_path(by_path["tracked.md"])
+            and contains_obvious_credential(by_path["credential.md"])
         )
 
 

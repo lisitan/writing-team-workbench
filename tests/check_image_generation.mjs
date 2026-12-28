@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -49,12 +49,31 @@ try {
     assert.deepEqual(readFileSync(output), generated);
   }
 
-  assert.equal(requests.length, 2);
+  const migratedPrompt = join(root, "projects", "中文 项目", "images", "prompts", "migrated.md");
+  const migratedOutput = join(root, "assets", "生成后.png");
+  writeFileSync(migratedPrompt, "---\nreference_image: 05-资产/参考 图.png\n---\n迁移兼容检查。\n");
+  const migrated = await runChild([
+    tool, "--prompt-file", join(root, "02-项目", "中文 项目", "images", "prompts", "migrated.md"),
+    "--output", join(root, "05-资产", "生成后.png"), "--provider", "apimart",
+  ], {
+    PATH: process.env.PATH,
+    HOME: root,
+    WRITING_IMAGE_ENV_FILE: emptyEnv,
+    APIMART_API_KEY: "synthetic-test-key",
+    APIMART_BASE_URL: `http://127.0.0.1:${address.port}`,
+  }, root);
+  assert.equal(migrated.status, 0, migrated.stderr || migrated.stdout);
+  assert.deepEqual(readFileSync(migratedOutput), generated);
+  assert.equal(existsSync(join(root, "02-项目")), false);
+  assert.equal(existsSync(join(root, "05-资产")), false);
+
+  assert.equal(requests.length, 3);
   for (const request of requests) {
     assert.equal(request.url, "/v1/images/generations");
     assert.deepEqual(request.body.image_urls, [`data:image/png;base64,${reference.toString("base64")}`]);
-    assert.match(request.body.prompt, /保留原有规格。/);
+    if (requests.indexOf(request) < 2) assert.match(request.body.prompt, /保留原有规格。/);
   }
+  assert.match(requests[2].body.prompt, /迁移兼容检查。/);
   console.log("PASS: image-generation mock resolves current and legacy asset refs with Chinese paths and spaces");
 } finally {
   server.closeAllConnections?.();

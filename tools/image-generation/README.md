@@ -16,7 +16,7 @@ If APIMart is not set up, keep the prompt and specifications and tell the user t
 
 ## Generate a missing asset
 
-New projects use `projects/<项目名>`; pass an existing project path as-is, including legacy `02-项目/<项目名>` paths. Paths with Chinese characters and spaces are supported.
+New projects use `projects/<项目名>`. An existing legacy project root remains usable as-is. If `02-项目/` or `05-资产/` is absent and the matching migrated root exists, old prompt, reference, and output arguments are mapped to `projects/` or `assets/`. Paths with Chinese characters and spaces are supported.
 
 Save the prompt before generation. Preserve the original reference image and requested aspect ratio when switching providers. Run one job for each missing image and leave successful images alone.
 
