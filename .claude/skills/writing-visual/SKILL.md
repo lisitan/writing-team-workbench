@@ -1,6 +1,6 @@
 ---
 name: writing-visual
-description: Shared visual and layout capability for Coach and Writer: Markdown publication layout, image planning and generation, screenshot authenticity, and image-text consistency.
+description: "Shared visual and layout capability for Coach and Writer: Markdown publication layout, image planning and generation, screenshot authenticity, and image-text consistency."
 ---
 
 # Writing Visual
