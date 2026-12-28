@@ -51,7 +51,7 @@ if (args.record || args.plan) {
   const planPath = args.plan
     ? resolveMaybeProjectPath(args.plan, projectDir)
     : projectDir
-      ? join(projectDir, "产出", "配图方案.md")
+      ? await defaultProjectRecordPath(projectDir)
       : "";
   if (!planPath) fail("--record requires --project or --plan.");
   await appendPlanRecord(planPath, {
@@ -120,7 +120,9 @@ async function assertReadableFile(path) {
 }
 
 async function copyIntoProject(source, project, requestedName) {
-  const imagesDir = join(project, "产出", "images");
+  const legacyOutput = join(project, "产出");
+  const hasLegacyOutput = await access(legacyOutput).then(() => true).catch(() => false);
+  const imagesDir = join(project, hasLegacyOutput ? "产出/images" : "images");
   await mkdir(imagesDir, { recursive: true });
   const safeName = sanitizeFileName(requestedName || basename(source));
   const target = await nextAvailablePath(join(imagesDir, safeName), source);
@@ -202,6 +204,14 @@ function resolveMaybeProjectPath(value, project) {
   return resolve(value);
 }
 
+async function defaultProjectRecordPath(project) {
+  const legacyOutput = join(project, "产出");
+  const hasLegacyOutput = await access(legacyOutput).then(() => true).catch(() => false);
+  return hasLegacyOutput
+    ? join(legacyOutput, "配图方案.md")
+    : join(project, "项目.md");
+}
+
 async function appendMarkdown(file, snippet) {
   const current = await readFile(file, "utf8").catch(() => "");
   const next = `${current.replace(/\s*$/, "")}\n\n${snippet}\n`;
@@ -216,7 +226,8 @@ async function replaceMarkdown(file, oldValue, remoteUrl) {
 }
 
 async function appendPlanRecord(file, record) {
-  const current = await readFile(file, "utf8").catch(() => "# 配图方案\n");
+  const fallback = basename(file) === "项目.md" ? "# 项目\n" : "# 配图方案\n";
+  const current = await readFile(file, "utf8").catch(() => fallback);
   const localDisplay = relative(dirname(file), record.localImage).replace(/\\/g, "/");
   const markdownDisplay = record.markdownPath
     ? relative(dirname(file), record.markdownPath).replace(/\\/g, "/")
@@ -244,19 +255,19 @@ function fail(message) {
 function printHelp() {
   console.log(`Usage:
   node tools/image-bed/upload_image.mjs --image IMAGE --project PROJECT [--alt ALT] [--record]
-  node tools/image-bed/upload_image.mjs --image IMAGE --project PROJECT --markdown 产出/文章草稿.md --mode append --alt ALT --record
-  node tools/image-bed/upload_image.mjs --image IMAGE --markdown 02-项目/xxx/产出/文章草稿.md --mode replace --replace images/old.png
+  node tools/image-bed/upload_image.mjs --image IMAGE --project PROJECT --markdown 正文.md --mode append --alt ALT --record
+  node tools/image-bed/upload_image.mjs --image IMAGE --project OLD_PROJECT --markdown 产出/文章草稿.md --mode replace --replace images/old.png
   node tools/image-bed/upload_image.mjs --check-server
 
 Options:
   --image          Source image path.
-  --project        Article project directory. The image is copied to PROJECT/产出/images/ before upload.
-  --name           Optional local backup filename under 产出/images/.
+  --project        Project directory. New projects use PROJECT/images/; older projects with 产出/ keep PROJECT/产出/images/.
+  --name           Optional local backup filename under the project's images folder.
   --alt            Markdown alt text.
   --markdown       Markdown file to update. Relative paths resolve from --project when provided.
   --mode           none | append | replace. Default: none.
   --replace        Existing Markdown link/path to replace when --mode replace is used.
-  --record         Append upload record to 产出/配图方案.md. Requires --project unless --plan is provided.
+  --record         Append a record to 项目.md or the legacy 产出/配图方案.md. Requires --project unless --plan is provided.
   --plan           Explicit 配图方案.md path for --record.
   --server         PicGo server URL. Default: PICGO_SERVER_URL or http://127.0.0.1:36677.
   --check-server   Check whether PicGo local server is reachable.

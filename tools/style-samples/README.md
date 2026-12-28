@@ -1,15 +1,9 @@
-# Style Samples
+# Optional style sample extractor
 
-刘风格使用这里的脚本读取本地文章样本，默认样本目录是：
-
-```text
-<你的风格样本目录>
-```
-
-## Usage
+This local helper extracts short structural signals from HTML samples. Use it only when the user provides or authorizes the sample directory. Its output may miss context and is evidence to inspect, not a style profile or text to reuse.
 
 ```bash
-node tools/style-samples/extract-style-samples.mjs <你的风格样本目录> 20
+node tools/style-samples/extract-style-samples.mjs "/absolute/path/to/authorized-samples" 20
 ```
 
-脚本会抽取标题、开头、转折句、可带走句和结尾方式，供 `过程/04-刘风格.md` 形成风格约束。不要把样本文字大段复制进成稿。
+The directory path and sample text are not part of this public repo. Do not paste long sample passages into a new draft. The optional WRITING_STYLE_SAMPLE_DIR setting belongs in local configuration.

@@ -1,0 +1,16 @@
+# Titles
+
+Use this when the user asks for title options. A title must match the actual material and its evidence, not make the piece sound more certain or dramatic than it is.
+
+## Build candidates
+
+Offer 5–10 distinct candidates when the user wants a set. Give each a short reason and a risk. Vary the angle only when the material supports genuinely different reader interests; do not pad the list with cosmetic rewrites.
+
+For every candidate, label:
+
+- Supported: the claim is already present in the user's material or verified source.
+- Needs evidence: a fact, number, outcome, or audience claim still needs confirmation.
+
+Check subject clarity, reader relevance, accuracy, scope, click expectation, and how the title may be understood when screenshotted alone. Flag personal or sensitive details that the author may not want to expose.
+
+The user chooses the final title. Do not treat a recommended option as confirmed. If asked for only one title, answer that request directly and mention any material risk.

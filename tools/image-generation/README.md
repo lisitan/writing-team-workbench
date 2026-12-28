@@ -1,64 +1,45 @@
-# Image Generation
+# APIMart fallback for images
 
-精简版文章配图生成脚本，供 `陈排版` 在用户明确要求生成实图时调用。
+In both Coach and Writer, use Codex built-in image_gen first. The built-in tool uses the active Codex capability and quota; this script does not access or represent that quota.
 
-## Usage
+This optional Node script is an APIMart fallback only. Use it only when image_gen is unavailable, quota is exhausted, or a confirmed technical failure prevents the requested image. Do not call it as the default image path or use a paid OpenAI API as a substitute for built-in image_gen.
+
+## Check configuration
+
+The check reports whether a key is present and never prints its value:
+
+```bash
+node tools/image-generation/image_generate.mjs --check-config
+```
+
+If APIMart is not set up, keep the prompt and specifications and tell the user that the fallback is unavailable. Do not ask the user to paste a key into chat or commit it.
+
+## Generate a missing asset
+
+Save the prompt before generation. Preserve the original reference image and requested aspect ratio when switching providers. Run one job for each missing image and leave successful images alone.
 
 ```bash
 node tools/image-generation/image_generate.mjs \
-  --prompt-file "02-项目/<项目名>/产出/images/prompts/01-cover.md" \
-  --reference-image "05-资产/images/个人IP形象.png" \
+  --prompt-file "02-项目/<项目名>/images/prompts/01-cover.md" \
+  --reference-image "02-项目/<项目名>/images/reference.png" \
   --aspect-ratio landscape \
-  --output "02-项目/<项目名>/产出/images/01-cover.png"
+  --output "02-项目/<项目名>/images/01-cover.png" \
+  --provider apimart
 ```
 
-If `--reference-image` is omitted, the script also reads `reference_image:` from
-the prompt file front matter and resolves relative paths from the prompt file
-location. Reference images are supported for `apimart` and `openai`; unsupported
-providers fail instead of silently ignoring the reference.
+The reference image is optional. If supplied, keep it with the project and confirm that the user authorized it for external processing before sending it to APIMart. Do not send a private article or notes unless the user explicitly authorizes that use.
 
-## Providers
+## Configuration
 
-The script chooses the first configured provider unless `--provider` is passed.
+Set locally, outside tracked files:
 
-- `apimart`: requires `APIMART_API_KEY`
-- `openai`: requires `OPENAI_API_KEY`
-- `fal`: requires `FAL_KEY` or `FAL_API_KEY`
+- APIMART_API_KEY
+- APIMART_BASE_URL (optional; defaults to the documented service endpoint)
+- WRITING_IMAGE_APIMART_MODEL (optional; the script has a default)
+- WRITING_IMAGE_APIMART_GENERATE_PATH, WRITING_IMAGE_APIMART_EDIT_PATH, WRITING_IMAGE_APIMART_TASK_PATH_TEMPLATE (only if the service configuration requires them)
 
-Optional variables:
+The script can read image-related variables from WRITING_IMAGE_ENV_FILE, ~/.hermes/.env, or ~/.config/writing-team/image.env. Never print the key or commit local environment files.
 
-- `WRITING_IMAGE_PROVIDER`
-- `APIMART_BASE_URL`
-- `APIMART_IMAGE_MODEL`
-- `WRITING_IMAGE_APIMART_MODEL`
-- `WRITING_IMAGE_APIMART_EDIT_PATH`
-- `WRITING_IMAGE_APIMART_QUALITY`
-- `WRITING_IMAGE_APIMART_RESOLUTION`
-- `WRITING_IMAGE_APIMART_INPUT_FIDELITY`
-- `WRITING_IMAGE_OPENAI_MODEL`
-- `WRITING_IMAGE_OPENAI_QUALITY`
-- `WRITING_IMAGE_OPENAI_INPUT_FIDELITY`
-- `WRITING_IMAGE_FAL_MODEL`
-- `WRITING_IMAGE_SEED`
-- `WRITING_IMAGE_ENV_FILE`
+## Handoff and review
 
-## Local Env Loading
-
-Before choosing a provider, the script safely reads image-related variables from:
-
-```text
-WRITING_IMAGE_ENV_FILE
-~/.hermes/.env
-~/.config/writing-team/image.env
-```
-
-Only allowlisted image variables are imported. The script never prints credential values.
-
-The local default can be set to:
-
-```text
-WRITING_IMAGE_PROVIDER=apimart
-WRITING_IMAGE_APIMART_MODEL=gpt-image-2
-```
-
-Do not store credential values in this repository.
+Keep prompt, reference, requested dimensions, and output path in the project. Inspect the generated image for subject, composition, unwanted text, reference fidelity, factual implications, safety, and likely repost misreading. Report that APIMart produced the image. Do not retry a completed asset or route around a safety refusal.
