@@ -37,7 +37,9 @@ Codex 和 Claude Code 共用 AGENTS.md、三个 Skill 和六份参考方法，�
 
 ## 配图与工具
 
-两种模式都先用 Codex 内置 image_gen 生图。它使用当前 Codex 可用额度，不是调用付费 OpenAI API 的仓库脚本。只有内置能力不可用、额度用尽或确认发生技术失败时，才转到已配置的 APIMart 备用工具。原提示词、参考图和规格保留，只处理缺图；不重复扣费，不绕过安全拒绝，不自动向外部服务发送私密材料。交付时说明实际使用的服务。
+用户允许使用生图模型时，两种模式都先用 Codex 内置 image_gen。它使用当前 Codex 可用额度，不是调用付费 OpenAI API 的仓库脚本。只有内置能力不可用、额度用尽或确认发生技术失败时，才转到已配置的 APIMart 备用工具。若两种服务都不可用或发生技术失败，只本地补缺图；安全拒绝则停止。原提示词、参考图和规格保留，只处理缺图；不重复扣费、不自动向外部服务发送私密材料。交付时说明实际使用的服务。
+
+用户明确要求离线、直接绘制或不使用生图模型时，Visual 可直接用自包含 SVG 画流程、关系和对照，不检查任何生图服务配置。保留可编辑 SVG，并用 `node tools/local-illustration/render-svg.mjs source.svg output.png` 从本机 Chrome 导出 PNG；缺少 Chrome 或导出失败时可只交 SVG。此路径不联网、不需安装包。
 
 APIMart 备用脚本：tools/image-generation/image_generate.mjs。配置说明见 tools/image-generation/README.md。图床上传、个人笔记只读 MCP、样本抽取工具的接口和配置见各自 README；均可选，不是运行 Coach/Writer 的前置条件。密钥只在本机环境变量或未跟踪配置中设置。
 
@@ -53,4 +55,4 @@ APIMart 备用脚本：tools/image-generation/image_generate.mjs。配置说明�
 
 ## 验证
 
-运行 `python3 tests/check_workspace.py` 检查入口、目录、模板和公开内容扫描；运行 `node tests/check_image_bed.mjs`、`node tests/check_image_generation.mjs` 用本地 mock 检查新旧项目和图片引用路径。简短场景评测见 evals/scenarios.md。它们不声称已验证模型表现、APIMart 付费端到端或图片质量。
+运行 `python3 tests/check_workspace.py` 检查入口、目录、模板和公开内容扫描；运行 `node tests/check_image_bed.mjs`、`node tests/check_image_generation.mjs` 用本地 mock 检查新旧项目和图片引用路径；运行 `node tests/check_local_illustration.mjs` 检查离线 SVG 到 PNG 和不安全内容拒绝。简短场景评测见 evals/scenarios.md。它们不声称已验证模型表现、APIMart 付费端到端或图片质量。

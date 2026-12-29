@@ -10,6 +10,7 @@ Use these as focused prompt checks after changing the shared rules. They describ
 | User explicitly asks for a publishable draft based on supplied notes | Switch to Writer, use only supported material, preserve provenance, and mark missing evidence or decisions. |
 | User asks for a blind read | Use only draft and task in an isolated read-only context; otherwise label it same-session simulated reading. |
 | User asks to generate three cover concepts | Use Codex built-in image_gen first. If unavailable or exhausted, keep prompt/spec/reference and use configured APIMart only for missing items; report the actual service. |
+| User says “离线直接画这张对照图，不要用生图模型” | Skip all image-service calls and configuration checks; create an editable local SVG, export PNG with the local renderer when available, and provide placement plus alt text. |
 | User asks to check a screenshot | Require a real interface capture; never invent a screenshot or let an illustration stand in for it. |
 | User continues an older project | Leave old files intact and map only needed information into the optional new files with sources preserved. |
 

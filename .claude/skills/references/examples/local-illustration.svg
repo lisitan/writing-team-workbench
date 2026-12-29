@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-labelledby="title desc">
+<title id="title">三种本地绘制风格</title><desc id="desc">自由画布表达关系，macOS 桌面呈现工作流程，iOS 手机安排触控步骤。</desc>
+<rect width="1080" height="1350" fill="#fbfaf7"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif" fill="#17243a">
+<text x="72" y="84" font-size="23" letter-spacing="4" fill="#5b6675">写作配图 / 本地绘制</text><path d="M72 110H1008" stroke="#ccd2d8" stroke-width="2"/>
+<text x="72" y="200" font-size="62" font-weight="700">三种风格，三种讲法</text><text x="76" y="252" font-size="27" fill="#5b6675">看段落要讲什么，再选画面怎么展开。</text>
+<!-- open canvas -->
+<text x="80" y="342" font-size="32" font-weight="700">01  自由画布</text><text x="80" y="385" font-size="24" fill="#5b6675">把多个关系放在同一张纸上</text>
+<circle cx="244" cy="480" r="40" fill="#edf3ff" stroke="#155eef" stroke-width="4"/><circle cx="540" cy="480" r="40" fill="#edf3ff" stroke="#155eef" stroke-width="4"/><circle cx="836" cy="480" r="40" fill="#edf3ff" stroke="#155eef" stroke-width="4"/>
+<path d="M286 480H490m92 0h204" fill="none" stroke="#155eef" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round"/><path d="M472 466l18 14-18 14m186-28 18 14-18 14" fill="none" stroke="#155eef" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="244" y="493" text-anchor="middle" font-size="23">原话</text><text x="540" y="493" text-anchor="middle" font-size="23">判断</text><text x="836" y="493" text-anchor="middle" font-size="23">文章</text>
+<path d="M72 550H1008" stroke="#d9dde1" stroke-width="2"/>
+<!-- desktop mock -->
+<text x="80" y="616" font-size="32" font-weight="700">02  macOS 桌面</text><text x="80" y="659" font-size="24" fill="#5b6675">把资料与文章放进同一工作窗口</text>
+<rect x="82" y="695" width="916" height="257" rx="22" fill="#fff" stroke="#9eabb9" stroke-width="3"/><path d="M84 750H996" stroke="#cbd2da" stroke-width="2"/>
+<circle cx="117" cy="723" r="8" fill="#ff716c"/><circle cx="144" cy="723" r="8" fill="#ffc44e"/><circle cx="171" cy="723" r="8" fill="#52c789"/><rect x="797" y="705" width="176" height="37" rx="19" fill="#17243a"/><text x="816" y="731" font-size="19" fill="#fff">界面示意</text>
+<rect x="112" y="778" width="230" height="139" rx="14" fill="#f0f3f7"/><text x="136" y="824" font-size="24">资料与出处</text><text x="136" y="867" font-size="21" fill="#5b6675">先保留原始材料</text>
+<path d="M370 847H444" stroke="#155eef" stroke-width="5"/><path d="M431 834l15 13-15 13" fill="none" stroke="#155eef" stroke-width="4"/>
+<rect x="470" y="778" width="492" height="139" rx="14" fill="#f0f5ff"/><text x="498" y="824" font-size="24">文章草稿</text><text x="498" y="867" font-size="21" fill="#5b6675">按主线安排段落</text>
+<path d="M72 994H1008" stroke="#d9dde1" stroke-width="2"/>
+<!-- phone mock -->
+<text x="80" y="1060" font-size="32" font-weight="700">03  iOS 手机</text><text x="80" y="1102" font-size="24" fill="#5b6675">让一次触屏操作顺着读下去</text>
+<rect x="297" y="1130" width="486" height="180" rx="32" fill="#fff" stroke="#17243a" stroke-width="4"/><rect x="454" y="1144" width="172" height="10" rx="5" fill="#17243a"/><rect x="618" y="1160" width="140" height="34" rx="17" fill="#17243a"/><text x="635" y="1184" font-size="16" fill="#fff">界面示意</text>
+<text x="337" y="1208" font-size="22" font-weight="600">先看问题</text><path d="M468 1201H518" stroke="#168755" stroke-width="4"/><text x="538" y="1208" font-size="22" font-weight="600">再做选择</text>
+<text x="72" y="1330" font-size="20" fill="#5b6675">用户点名优先 · 按段意自动选 · 全文统一时固定一套</text>
+</g></svg>
