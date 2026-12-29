@@ -9,7 +9,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_SKILLS = {"writing-coach", "writing-writer", "writing-visual"}
 EXPECTED_REFERENCES = {
-    "interview.md", "structure.md", "review.md", "style.md", "title.md", "growth.md"
+    "interview.md", "structure.md", "review.md", "style.md", "title.md", "growth.md",
+    "local-illustration.md"
 }
 EXPECTED_OLD_COMMANDS = {
     "选题入池", "项目立项", "赵选题", "张素材", "王整理", "刘风格", "李文章",
