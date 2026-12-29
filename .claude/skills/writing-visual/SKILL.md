@@ -13,6 +13,8 @@ Use a reference image only when the user supplies or authorizes it for the reque
 
 ## Make the image
 
+- For offline drawing, load `../references/local-illustration.md`. It defines reusable static rules for named styles, paragraph-based selection, whole-article consistency, and an editable Chinese SVG example. Explicit style names take priority; “全文统一” keeps one style across the piece.
+
 - First decide whether an image is needed and what the reader should understand at a glance. Show the actual process, relationship, or before/after change; do not replace the idea with a stock metaphor. Make the visual carry the explanation, with only the words the image cannot show. Vary a set of images by crop, scale, angle, and amount of detail instead of repeating one card layout.
 - For a cover, give the main subject a clear focal point and check the crop at the destination's mobile thumbnail size. Keep labels and lines readable when small. Do not invent interface captures, numbers, people, evidence, endorsements, or before/after claims; label a clearly illustrative comparison as an illustration when readers could mistake it for evidence.
 - Before delivery, scale the final image to the actual mobile display width (use 360 px when no destination width is known). Check that the main words still read, no text collides or gets covered, and every pointer or callout lands on the thing it names; fix the image and inspect the scaled result again.
@@ -41,4 +43,4 @@ APIMart command and environment are documented in tools/image-generation/README.
 
 ## References
 
-Use references/style.md for visual consistency and references/review.md for reader and publication checks. A prompt is a specification, not proof that the generated result is correct.
+Use `../references/style.md` for visual consistency, `../references/local-illustration.md` for offline drawing, and `../references/review.md` for reader and publication checks. A prompt is a specification, not proof that the generated result is correct.
