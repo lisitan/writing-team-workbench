@@ -7,9 +7,9 @@ description: "Shared visual and layout capability for Coach and Writer: Markdown
 
 Visual is a shared capability, not a separate writing mode. Use it when the user asks for layout, publication readiness, cover art, illustrations, image placement, or visual review. Do not generate an image or publish/upload it unless asked.
 
-## Optional reference image
+## User IP reference
 
-Use a reference image only when the user supplies or authorizes it for the requested asset and the chosen image tool supports references. Do not require a private reference file or assume one exists. A simple local diagram needs no reference image; include a person in a local drawing only from a user-authorized local asset.
+For model-generated images, include `assets/user-ip-reference.jpg` whenever the image tool supports reference images. Preserve the user's recognizable character: dark short hair, thick dark glasses, blue hand-drawn linework, and warm blush. Let the requested scene determine pose, composition, and setting. If the reference file is missing or the tool cannot use reference images, tell the user and ask them to attach it again before generating. Local drawings need no reference for a pure diagram; include a person only from an existing local asset the user has authorized for this piece.
 
 ## Make the image
 
