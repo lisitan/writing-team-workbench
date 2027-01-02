@@ -20,7 +20,7 @@ Choose only the pieces that fit. Possible shapes include:
 - A private reflection that follows the actual emotion without forcing a lesson.
 - A short post built around one useful fact, scene, judgment, or question.
 
-Do not add a dramatic opening, reversal, moral, action list, or conclusion just because a template has one. Do not force every article into tutorial form.
+Do not add a dramatic opening, reversal, moral, action list, or conclusion just because a template has one. Do not force every article into tutorial form. Keeping length light and placing the minimum actionable first step up front applies only to beginner acquisition tutorials (面向零基础读者的拉新教程), not essays, stories, or retention reviews.
 
 ## Public reasoning
 
